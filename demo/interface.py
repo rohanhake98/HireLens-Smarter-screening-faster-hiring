@@ -136,25 +136,21 @@ def upload_file():
     st.session_state.rag_pipeline = SelfQueryRetriever(vectordb, st.session_state.df)
 
 
-def check_openai_api_key(api_key: str):
-  openai.api_key = api_key
+def check_api_key(api_key: str, provider: str, model_name: str):
   try:
-    _ = openai.chat.completions.create(
-      model="gpt-4o-mini",  # Use a model you have access to
-      messages=[{"role": "user", "content": "Hello!"}],
-      max_tokens=3
-    )
-    return True
-  except openai.AuthenticationError as e:
+    if provider == "OpenAI":
+      from langchain_openai.chat_models import ChatOpenAI
+      llm = ChatOpenAI(api_key=api_key, model=model_name)
+      llm.invoke("Hello")
+      return True
+    elif provider == "Gemini":
+      from langchain_google_genai import ChatGoogleGenerativeAI
+      llm = ChatGoogleGenerativeAI(google_api_key=api_key, model=model_name)
+      llm.invoke("Hello")
+      return True
+  except Exception as e:
     return False
-  else:
-    return True
-  
-  
-def check_model_name(model_name: str, api_key: str):
-  openai.api_key = api_key
-  model_list = [model.id for model in openai.models.list()]
-  return True if model_name in model_list else False
+  return False
 
 
 def clear_message():
@@ -168,9 +164,15 @@ user_query = st.chat_input("Type your message here...")
 with st.sidebar:
   st.markdown("# Control Panel")
 
-  st.text_input("OpenAI's API Key", type="password", key="api_key")
+  st.selectbox("LLM Provider", ["OpenAI", "Gemini"], key="llm_provider")
+  if st.session_state.get("llm_provider", "OpenAI") == "OpenAI":
+    st.text_input("OpenAI's API Key", type="password", key="api_key")
+    st.text_input("GPT Model", "gpt-4o-mini", key="gpt_selection")
+  else:
+    st.text_input("Gemini API Key", type="password", key="api_key")
+    st.text_input("Gemini Model", "gemini-1.5-flash", key="gpt_selection")
+
   st.selectbox("RAG Mode", ["Generic RAG", "RAG Fusion"], placeholder="Generic RAG", key="rag_selection")
-  st.text_input("GPT Model", "gpt-4o-mini", key="gpt_selection")
   st.file_uploader("Upload resumes", type=["csv"], key="uploaded_file", on_change=upload_file)
   st.button("Clear conversation", on_click=clear_message)
 
@@ -195,15 +197,11 @@ for message in st.session_state.chat_history:
 
 
 if not st.session_state.api_key:
-  st.info("Please add your OpenAI API key to continue. Learn more about [API keys](https://platform.openai.com/api-keys).")
+  st.info("Please add your API key to continue.")
   st.stop()
 
-if not check_openai_api_key(st.session_state.api_key):
-  st.error("The API key is incorrect. Please set a valid OpenAI API key to continue. Learn more about [API keys](https://platform.openai.com/api-keys).")
-  st.stop()
-
-if not check_model_name(st.session_state.gpt_selection, st.session_state.api_key):
-  st.error("The model you specified does not exist. Learn more about [OpenAI models](https://platform.openai.com/docs/models).")
+if not check_api_key(st.session_state.api_key, st.session_state.get("llm_provider", "OpenAI"), st.session_state.gpt_selection):
+  st.error("The API key or model name is incorrect. Please set a valid API key and model to continue.")
   st.stop()
 
 
@@ -212,6 +210,7 @@ retriever = st.session_state.rag_pipeline
 llm = ChatBot(
   api_key=st.session_state.api_key,
   model=st.session_state.gpt_selection,
+  provider=st.session_state.get("llm_provider", "OpenAI")
 )
 
 if user_query is not None and user_query != "":
