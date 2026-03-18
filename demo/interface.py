@@ -41,8 +41,8 @@ welcome_message = """
   1. To set up, please add your OpenAI's API key. 🔑 
   2. Type in a job description query. 💬
 
-  Hint: The knowledge base of the LLM has been loaded with a pre-existing vectorstore of [resumes](https://github.com/Hungreeee/Resume-Screening-RAG-Pipeline/blob/main/data/main-data/synthetic-resumes.csv) to be used right away. 
-  In addition, you may also find example job descriptions to test [here](https://github.com/Hungreeee/Resume-Screening-RAG-Pipeline/blob/main/data/supplementary-data/job_title_des.csv).
+  Hint: The knowledge base of the LLM has been loaded with a pre-existing vectorstore of [resumes](https://github.com/rohanhake98/HireLens-Smarter-screening-faster-hiring/blob/main/data/main-data/synthetic-resumes.csv) to be used right away. 
+  In addition, you may also find example job descriptions to test [here](https://github.com/rohanhake98/HireLens-Smarter-screening-faster-hiring/blob/main/data/supplementary-data/job_title_des.csv).
 
   Please make sure to check the sidebar for more useful information. 💡
 """
@@ -82,17 +82,17 @@ info_message = """
 about_message = """
   # About
 
-  This small program is a prototype designed out of pure interest as additional work for the author's Bachelor's thesis project. 
-  The aim of the project is to propose and prove the effectiveness of RAG-based models in resume screening, thus inspiring more research into this field.
+  HireLens is an advanced RAG pipeline designed to streamline and improve the resume screening process for hiring managers.
+  The aim of this project is to use state-of-the-art LLMs combined with Retrieval-Augmented Generation to find the best candidate effectively.
 
-  The program is very much a work in progress. I really appreciate any contribution or feedback on [GitHub](https://github.com/Hungreeee/Resume-Screening-RAG-Pipeline).
+  The program is actively maintained and being improved. I really appreciate any contribution or feedback on [GitHub](https://github.com/rohanhake98/HireLens-Smarter-screening-faster-hiring).
 
   If you are interested, please don't hesitate to give me a star. ⭐
 """
 
 
-st.set_page_config(page_title="Resume Screening GPT")
-st.title("Resume Screening GPT")
+st.set_page_config(page_title="HireLens: Smarter screening, faster hiring")
+st.title("HireLens: Smarter screening, faster hiring")
 
 if "chat_history" not in st.session_state:
   st.session_state.chat_history = [AIMessage(content=welcome_message)]
@@ -181,7 +181,7 @@ with st.sidebar:
 
   st.divider()
   st.markdown(about_message)
-  st.markdown("Made by [Hungreeee](https://github.com/Hungreeee)")
+  st.markdown("Made by [rohanhake98](https://github.com/rohanhake98)")
 
 
 for message in st.session_state.chat_history:
