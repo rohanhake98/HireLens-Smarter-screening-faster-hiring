@@ -4,11 +4,11 @@ sys.dont_write_bytecode = True
 from typing import List
 from pydantic import BaseModel, Field
 
-from langchain.agents.output_parsers import OpenAIFunctionsAgentOutputParser
+from langchain_community.agents.output_parsers import OpenAIFunctionsAgentOutputParser
 from langchain.agents import tool
 from langchain.prompts import ChatPromptTemplate
-from langchain.schema.agent import AgentFinish
-from langchain.tools.render import format_tool_to_openai_function
+from langchain_core.agents import AgentFinish
+from langchain_core.utils.function_calling import convert_to_openai_function as format_tool_to_openai_function
 
 
 RAG_K_THRESHOLD = 5
